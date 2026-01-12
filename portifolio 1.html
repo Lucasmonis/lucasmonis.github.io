@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucas Monis | Criatividade Multimídia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Variáveis de Cor Dinâmicas */
+        :root {
+            --bg: #05070a;
+            --text: #ffffff;
+            --text-muted: #9ca3af;
+            --accent: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --glow-opacity: 0.08;
+            --nav-bg: rgba(5, 7, 10, 0.5);
+        }
+
+        /* Tema Claro */
+        [data-theme="light"] {
+            --bg: #f8fafc;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --accent: #2563eb;
+            --accent-secondary: #7c3aed;
+            --card-bg: rgba(15, 23, 42, 0.04);
+            --card-border: rgba(15, 23, 42, 0.1);
+            --glow-opacity: 0.05;
+            --nav-bg: rgba(248, 250, 252, 0.5);
+        }
+
+        /* Tema Deep Blue */
+        [data-theme="cyber"] {
+            --bg: #020617;
+            --text: #f0f9ff;
+            --text-muted: #94a3b8;
+            --accent: #0ea5e9;
+            --accent-secondary: #2563eb;
+            --card-bg: rgba(14, 165, 233, 0.04);
+            --card-border: rgba(14, 165, 233, 0.15);
+            --glow-opacity: 0.12;
+            --nav-bg: rgba(2, 6, 23, 0.5);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            cursor: crosshair;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        
+        /* Ajustes de cores baseados nas variáveis */
+        .bg-glow-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: -1; overflow: hidden;
+        }
+        .glow-1 {
+            position: absolute; top: -10%; left: -10%; width: 60%; height: 60%;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            opacity: var(--glow-opacity);
+            filter: blur(80px);
+            transition: transform 0.2s ease-out, background 0.5s ease;
+        }
+        .glow-2 {
+            position: absolute; bottom: -10%; right: -10%; width: 60%; height: 60%;
+            background: radial-gradient(circle, var(--accent-secondary) 0%, transparent 70%);
+            opacity: var(--glow-opacity);
+            filter: blur(80px);
+            transition: transform 0.2s ease-out, background 0.5s ease;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-immediate {
+            animation: revealFadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes revealFadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gradient-blue {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Glass Card Efeito Reforçado (Blur aumentado para 24px) */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--card-border);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .glass-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Barra de navegação com desfoque ultra profundo (Blur 32px) */
+        .nav-glass {
+            background: var(--nav-bg) !important;
+            backdrop-filter: blur(32px) saturate(200%) !important;
+            -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+            border: 1px solid var(--card-border);
+        }
+
+        .text-gray-400, .text-gray-500 { color: var(--text-muted); }
+
+        .custom-cursor {
+            width: 24px; height: 24px;
+            border: 1.5px solid var(--accent);
+            border-radius: 50%;
+            position: fixed; pointer-events: none; z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.15s ease-out, background 0.3s ease;
+        }
+
+        /* Seletor de Tema */
+        .theme-switcher {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 100;
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 1rem;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(20px);
+        }
+        .theme-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .theme-btn:hover { transform: scale(1.1); }
+
+        /* Reaproveitando estilos do site */
+        .media-container {
+            position: relative; overflow: hidden;
+            background: var(--card-bg);
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 1.5rem;
+        }
+        .project-media {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .group:hover .project-media { transform: scale(1.05); }
+        .waves-divider {
+            position: relative; width: 100%; height: 120px;
+            margin-top: -100px; z-index: 1; pointer-events: none;
+        }
+        .wave-line {
+            fill: none; stroke: var(--accent);
+            stroke-width: 1.5; opacity: 0.25;
+            animation: moveWave 35s linear infinite;
+        }
+        @keyframes moveWave {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .section-title {
+            font-size: 0.7rem; font-weight: 800; letter-spacing: 0.5em;
+            text-transform: uppercase; color: var(--accent);
+            margin-bottom: 1.5rem; display: block; opacity: 0.8;
+        }
+        .float-anim { animation: float 5s ease-in-out infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        #lightbox {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.95); z-index: 10000;
+            padding: 2rem; backdrop-filter: blur(10px);
+            cursor: pointer; align-items: center; justify-content: center;
+        }
+        #lightbox img {
+            max-width: 90%; max-height: 90vh; border-radius: 1rem;
+            box-shadow: 0 0 50px rgba(59, 130, 246, 0.2); object-fit: contain;
+        }
+
+        .bg-blue-600 { background-color: var(--accent); }
+        .hover\:bg-blue-500:hover { background-color: var(--accent); opacity: 0.9; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Seletor de Temas -->
+    <div class="theme-switcher reveal-immediate">
+        <div class="theme-btn" style="background: #05070a;" onclick="setTheme('dark')" title="Tema Dark"></div>
+        <div class="theme-btn" style="background: #f8fafc;" onclick="setTheme('light')" title="Tema Light"></div>
+        <div class="theme-btn" style="background: #0ea5e9;" onclick="setTheme('cyber')" title="Tema Deep Blue"></div>
+    </div>
+
+    <div class="bg-glow-container">
+        <div class="glow-1" id="glow1"></div>
+        <div class="glow-2" id="glow2"></div>
+        <div class="glow-3"></div>
+    </div>
+
+    <div class="custom-cursor hidden md:block" id="cursor"></div>
+
+    <div id="lightbox" onclick="closeLightbox()">
+        <img id="lightbox-img" src="" alt="Visualização ampliada">
+    </div>
+
+    <nav class="fixed w-full top-0 z-50 px-4 py-4 md:px-6 md:py-6 reveal-immediate">
+        <div class="max-w-7xl mx-auto flex justify-between items-center nav-glass rounded-2xl px-6 py-3 md:px-8 md:py-4">
+            <div class="text-xl font-extrabold tracking-tight">LM<span style="color: var(--accent);">.</span></div>
+            <div class="hidden md:flex space-x-8 text-[11px] font-bold uppercase tracking-widest">
+                <a href="#work" class="hover:opacity-70 transition-opacity">Trabalhos</a>
+                <a href="#about" class="hover:opacity-70 transition-opacity">Sobre</a>
+                <a href="#contact" class="hover:opacity-70 transition-opacity">Contato</a>
+            </div>
+            <a href="https://wa.me/5527996467352" class="bg-blue-600 text-white px-4 py-2 md:px-5 md:py-2 rounded-full text-[10px] font-bold uppercase tracking-tighter transition-all">WhatsApp</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="min-h-[75vh] flex flex-col justify-center items-center px-6 text-center relative pt-20 reveal-immediate">
+            <div class="absolute w-[300px] h-[300px] md:w-[500px] md:h-[500px] rounded-full blur-[80px] md:blur-[120px] -z-10 top-1/4" style="background: var(--accent); opacity: 0.15;"></div>
+            <h1 class="text-4xl md:text-7xl font-extrabold mb-6 leading-tight tracking-normal">
+                Design, Som e <br><span class="gradient-blue">Impacto Visual.</span>
+            </h1>
+            <p class="max-w-xl text-gray-400 text-sm md:text-base mb-10 leading-relaxed mx-auto">
+                Transformando ideias em arte digital através de <strong>Design Gráfico</strong>, <strong>Edição de Vídeo</strong> e <strong>Produção Musical</strong>.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                <a href="#work" class="px-8 py-4 bg-blue-600 text-white font-bold rounded-xl transition-all shadow-lg text-center">Ver Projetos</a>
+                <a href="#contact" class="px-8 py-4 glass-card font-bold rounded-xl hover:bg-white/5 text-center">Falar Comigo</a>
+            </div>
+        </section>
+
+        <div class="waves-divider overflow-hidden">
+            <svg class="w-[200%] h-full" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path class="wave-line" d="M0,60 C150,110 350,10 500,60 C650,110 850,10 1000,60 C1150,110 1350,10 1500,60"></path>
+            </svg>
+        </div>
+
+        <section id="work" class="py-5 px-6 max-w-7xl mx-auto">
+            <div class="mb-24">
+                <span class="section-title text-center reveal">01. Criação de Logos</span>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                    <div class="group cursor-pointer reveal" onclick="openLightbox(this)">
+                        <div class="media-container aspect-square mb-4 border border-white/5">
+                            <img src="https://lh3.googleusercontent.com/d/1GlJjmRwdYXzjSACAg2FKhHf7mVSFY24U" alt="Logo Design 1" class="project-media">
+                        </div>
+                        <h3 class="text-[10px] md:text-[11px] font-bold uppercase tracking-widest text-gray-400 group-hover:opacity-100 transition-colors text-center">Concept Project I</h3>
+                    </div>
+                    <div class="group cursor-pointer reveal" onclick="openLightbox(this)">
+                        <div class="media-container aspect-square mb-4 border border-white/5">
+                            <img src="https://lh3.googleusercontent.com/d/1eFuCMoMqLekLHEU8B_X0t5WlfCaeRZff" alt="Logo Design 2" class="project-media">
+                        </div>
+                        <h3 class="text-[10px] md:text-[11px] font-bold uppercase tracking-widest text-gray-400 group-hover:opacity-100 transition-colors text-center">Concept Project II</h3>
+                    </div>
+                    <div class="group cursor-pointer reveal" onclick="openLightbox(this)">
+                        <div class="media-container aspect-square mb-4 border border-white/5">
+                            <img src="https://lh3.googleusercontent.com/d/1RSfRTWHQtuDnhm7qt5IFDCLLl2Md7Kgt" alt="Logo Design 3" class="project-media">
+                        </div>
+                        <h3 class="text-[10px] md:text-[11px] font-bold uppercase tracking-widest text-gray-400 group-hover:opacity-100 transition-colors text-center">Concept Project III</h3>
+                    </div>
+                    <div class="group cursor-pointer reveal" onclick="openLightbox(this)">
+                        <div class="media-container aspect-square mb-4 border border-white/5">
+                            <img src="https://lh3.googleusercontent.com/d/1rXw65ubBYNBUSd9emDsLBx31C0z0dZLO" alt="Logo Design 4" class="project-media">
+                        </div>
+                        <h3 class="text-[10px] md:text-[11px] font-bold uppercase tracking-widest text-gray-400 group-hover:opacity-100 transition-colors text-center">Concept Project IV</h3>
+                    </div>
+                    <div class="group cursor-pointer reveal" onclick="openLightbox(this)">
+                        <div class="media-container aspect-square mb-4 border border-white/5">
+                            <img src="https://lh3.googleusercontent.com/d/1BG868FnVO8qIZlWqd7w-aQeUX8GW_Srq" alt="Logo Design 5" class="project-media">
+                        </div>
+                        <h3 class="text-[10px] md:text-[11px] font-bold uppercase tracking-widest text-gray-400 group-hover:opacity-100 transition-colors text-center">Branding V</h3>
+                    </div>
+                    <div class="group cursor-pointer reveal" onclick="openLightbox(this)">
+                        <div class="media-container aspect-square mb-4 border border-white/5">
+                            <img src="https://lh3.googleusercontent.com/d/1R8Fo8uZWcukPwm-Gxtie_QPKT_Fg0tTg" alt="Logo Design 6" class="project-media">
+                        </div>
+                        <h3 class="text-[10px] md:text-[11px] font-bold uppercase tracking-widest text-gray-400 group-hover:opacity-100 transition-colors text-center">Branding VI</h3>
+                    </div>
+                    <div class="group cursor-pointer reveal" onclick="openLightbox(this)">
+                        <div class="media-container aspect-square mb-4 border border-white/5">
+                            <img src="https://lh3.googleusercontent.com/d/1TvzreTNCFk-IU7KyyN50o9yhIQ3ZNwT-" alt="Logo Design 7" class="project-media">
+                        </div>
+                        <h3 class="text-[10px] md:text-[11px] font-bold uppercase tracking-widest text-gray-400 group-hover:opacity-100 transition-colors text-center">Branding VII</h3>
+                    </div>
+                    <div class="group cursor-pointer reveal" onclick="openLightbox(this)">
+                        <div class="media-container aspect-square mb-4 border border-white/5">
+                            <img src="https://lh3.googleusercontent.com/d/1IV7bjAlVTCwJfNWp30mKMC9zSeK-HFkB" alt="Logo Design 8" class="project-media">
+                        </div>
+                        <h3 class="text-[10px] md:text-[11px] font-bold uppercase tracking-widest text-gray-400 group-hover:opacity-100 transition-colors text-center">Branding VIII</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-24">
+                <span class="section-title text-center reveal">02. Identidade Visual</span>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="group cursor-pointer reveal" onclick="openLightbox(this)">
+                        <div class="media-container aspect-video mb-4 border border-white/5">
+                            <img src="https://lh3.googleusercontent.com/d/1b0jiOBR3uEv3cEqPpnr-pXqDyxcezV3a" alt="Identidade Visual Concept" class="project-media">
+                        </div>
+                        <h3 class="text-sm font-bold uppercase tracking-widest group-hover:opacity-100 transition-colors text-center">Brand Identity Concept I</h3>
+                    </div>
+                    <div class="group cursor-pointer reveal" onclick="openLightbox(this)">
+                        <div class="media-container aspect-video mb-4 border border-white/5">
+                            <img src="https://lh3.googleusercontent.com/d/1UDzji0ixfS6FynXXL2neaRibYEkD9vG_" alt="Identidade Visual Mockup" class="project-media">
+                        </div>
+                        <h3 class="text-sm font-bold uppercase tracking-widest group-hover:opacity-100 transition-colors text-center">Brand Identity Concept II</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-24">
+                <span class="section-title text-center reveal">03. Vídeo Edits & Motion</span>
+                <div class="grid grid-cols-1 gap-8">
+                    <div class="group w-full cursor-pointer reveal" onclick="openLightbox(this)">
+                        <div class="media-container w-full aspect-[280/108] mb-4 border border-white/5">
+                            <img src="https://lh3.googleusercontent.com/d/1QSd-fMHb8snLUUhwWjk5tkqVmxGDizVW" alt="Ultrawide Motion Edit" class="project-media">
+                        </div>
+                        <div class="flex flex-col items-center text-center">
+                            <h3 class="text-sm font-bold uppercase tracking-widest group-hover:opacity-100 transition-colors">Featured Cinematic Motion</h3>
+                            <p class="text-gray-500 text-[10px] uppercase font-bold">VFX / Composite / 2.8K Ultrawide</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-10 reveal">
+                <span class="section-title text-center">04. Produção Musical (Beats)</span>
+                <div class="glass-card p-6 md:p-12 rounded-[2.5rem] flex flex-col md:flex-row items-center justify-between gap-12 relative overflow-hidden text-center md:text-left">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 to-purple-600" style="background: linear-gradient(to right, var(--accent), var(--accent-secondary))"></div>
+                    <div class="flex-1 w-full">
+                        <h3 class="text-2xl md:text-3xl font-bold mb-2">MoniizBeats</h3>
+                        <p class="text-gray-400 text-sm mb-8">Confira os lançamentos recentes e produções exclusivas:</p>
+                        <div class="demo-image-wrapper group cursor-pointer mx-auto md:mx-0" onclick="openLightbox(this)">
+                            <img src="https://lh3.googleusercontent.com/d/1yH7UCW0SoDaN3ha1TkMZiun82FKjjcXk" alt="Demonstração Beat" class="w-full h-full object-cover project-media">
+                        </div>
+                        <div class="mt-8">
+                            <a href="https://wa.me/5527996467352" class="inline-block px-7 py-3 bg-blue-600 rounded-xl text-[11px] font-bold uppercase hover:opacity-90 transition-all text-white">
+                                Orçar Beat Exclusivo
+                            </a>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/3 flex justify-center items-center py-4">
+                        <div class="w-40 h-40 md:w-48 md:h-48 rounded-full border-[10px] border-white/5 flex items-center justify-center relative float-anim bg-[#0a0c10]">
+                            <div class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-blue-600 flex items-center justify-center shadow-[0_0_30px_rgba(59,130,246,0.5)]">
+                                <div class="w-3 h-3 md:w-4 md:h-4 rounded-full bg-black"></div>
+                            </div>
+                            <div class="absolute inset-0 rounded-full border border-blue-500/20 animate-ping"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="py-16 px-6 text-center reveal">
+            <div id="about" class="max-w-5xl mx-auto glass-card rounded-[2.5rem] md:rounded-[3rem] p-8 md:p-20 relative overflow-hidden">
+                <div class="absolute -top-24 -left-24 w-64 h-64 rounded-full blur-[80px]" style="background: var(--accent); opacity: 0.1;"></div>
+                <span class="section-title mb-4">A Mente Criativa</span>
+                <p class="text-gray-400 leading-relaxed mb-12 text-sm md:text-base max-w-2xl mx-auto">
+                    Lucas Monis, 25 anos. Especialista em unir a técnica visual do design com a profundidade sonora da música.
+                </p>
+                
+                <h2 class="text-3xl md:text-5xl font-extrabold mb-12 uppercase leading-tight">Vamos Criar <br><span class="gradient-blue">Algo Épico?</span></h2>
+                
+                <div class="flex flex-col md:flex-row items-center justify-center gap-8 w-full">
+                    <div class="w-32 h-32 md:w-48 md:h-48 rounded-2xl overflow-hidden border-2 border-blue-500/30 shadow-2xl shrink-0 reveal">
+                        <img src="https://lh3.googleusercontent.com/d/1g_NyKqQ9v8GRtTNmnHnOD-I-BhRmfrqF" alt="Lucas Monis" class="w-full h-full object-cover">
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-4 w-full md:w-auto reveal">
+                        <a href="mailto:monizmpc@gmail.com" class="px-10 py-4 bg-white text-black font-bold rounded-xl hover:scale-105 transition-all text-center">Enviar E-mail</a>
+                        <a href="https://wa.me/5527996467352" class="px-10 py-4 glass-card font-bold rounded-xl hover:bg-white/5 border border-white/10 text-center">WhatsApp</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-12 px-6 border-t border-white/5 text-center text-[10px] text-gray-600 uppercase tracking-widest font-bold">
+        <p>© 2024 Lucas Monis — Multimídia Creative</p>
+    </footer>
+
+    <script>
+        // Sistema de Temas
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('portfolio-theme', theme);
+        }
+
+        // Carregar tema salvo
+        const savedTheme = localStorage.getItem('portfolio-theme') || 'dark';
+        setTheme(savedTheme);
+
+        // Cursor customizado
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            
+            const moveX = (e.clientX - window.innerWidth / 2) * 0.05;
+            const moveY = (e.clientY - window.innerHeight / 2) * 0.05;
+            document.getElementById('glow1').style.transform = `translate(${moveX}px, ${moveY}px)`;
+            document.getElementById('glow2').style.transform = `translate(${-moveX}px, ${-moveY}px)`;
+        });
+
+        // Scroll Reveal Logic
+        const reveals = document.querySelectorAll('.reveal');
+        
+        const revealOnScroll = () => {
+            for (let i = 0; i < reveals.length; i++) {
+                const windowHeight = window.innerHeight;
+                const elementTop = reveals[i].getBoundingClientRect().top;
+                const elementVisible = 100;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add('active');
+                }
+            }
+        };
+
+        window.addEventListener('scroll', revealOnScroll);
+        window.addEventListener('DOMContentLoaded', () => revealOnScroll());
+
+        document.querySelectorAll('a, button, .glass-card, .nav-glass, .media-container, .demo-image-wrapper, .theme-btn').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.style.transform = 'scale(2.5)');
+            el.addEventListener('mouseleave', () => cursor.style.transform = 'scale(1)');
+        });
+
+        function openLightbox(element) {
+            const img = element.querySelector('img');
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            lightboxImg.src = img.src;
+            lightbox.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+</html>
